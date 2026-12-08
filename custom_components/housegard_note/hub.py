@@ -42,6 +42,7 @@ class HousegardHub:
         self.last_message: datetime | None = None
         self.hub_connected = False
         self.cloud_connected = False
+        self.device_id: str | None = None  # the hub's device in the device registry
         self._app_ctx: dict[str, Any] | None = None  # ctrlKey/appTid seen from the cloud
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"

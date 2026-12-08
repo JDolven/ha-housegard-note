@@ -22,7 +22,7 @@ Hub ──TCP:83──► Router (DNAT) ──► Home Assistant :8383 ──►
 
 - A Housegard Note hub (the older system with the *Housegard Note* app). The newer **Luma** hub uses Tuya/Smart Life: use the built-in Tuya integration for that one instead.
 - A router that can do destination NAT, such as UniFi, OPNsense, pfSense, OpenWrt or MikroTik.
-- Home Assistant 2025.2 or newer.
+- Home Assistant 2026.9 or newer.
 
 ## Installation
 

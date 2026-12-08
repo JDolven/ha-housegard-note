@@ -30,12 +30,8 @@ class HubEntity(HousegardEntity):
     def __init__(self, hub: HousegardHub, key: str) -> None:
         super().__init__(hub)
         self._attr_unique_id = f"{hub.entry.entry_id}_hub_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, hub.entry.entry_id)},
-            name="Housegard Note hub",
-            manufacturer="Housegard",
-            model="GW124NX",
-        )
+        # The device itself is created in async_setup_entry
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, hub.entry.entry_id)})
 
 
 class DetectorEntity(HousegardEntity):
@@ -48,7 +44,7 @@ class DetectorEntity(HousegardEntity):
             name=f"Røykvarsler {device_id}",
             manufacturer="Housegard",
             model="Note røykvarsler",
-            via_device=(DOMAIN, hub.entry.entry_id),
+            via_device_id=hub.device_id,
         )
 
     @property
