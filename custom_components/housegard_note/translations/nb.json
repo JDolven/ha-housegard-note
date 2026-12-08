@@ -1,0 +1,16 @@
+{
+  "config": {
+    "abort": { "single_instance_allowed": "Allerede satt opp." },
+    "step": {
+      "user": {
+        "title": "Housegard Note",
+        "description": "Home Assistant lytter på porten, og ruteren sender hubens skytrafikk hit med DNAT. Trafikken videresendes til skyen.",
+        "data": {
+          "port": "Lytteport",
+          "upstream_host": "Skyserver (IP/vert)",
+          "upstream_port": "Skyport"
+        }
+      }
+    }
+  }
+}

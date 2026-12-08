@@ -1,0 +1,16 @@
+{
+  "config": {
+    "abort": { "single_instance_allowed": "Already configured." },
+    "step": {
+      "user": {
+        "title": "Housegard Note",
+        "description": "Home Assistant listens on the port, and the router redirects the hub's cloud traffic to it with DNAT. The traffic is forwarded to the cloud.",
+        "data": {
+          "port": "Listen port",
+          "upstream_host": "Cloud server (IP/host)",
+          "upstream_port": "Cloud port"
+        }
+      }
+    }
+  }
+}

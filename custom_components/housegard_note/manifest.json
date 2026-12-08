@@ -1,0 +1,15 @@
+{
+  "domain": "housegard_note",
+  "name": "Housegard Note",
+  "codeowners": [
+    "@JDolven"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/JDolven/ha-housegard-note",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/JDolven/ha-housegard-note/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
