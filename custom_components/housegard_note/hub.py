@@ -15,10 +15,13 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CMD_ANSWER,
+    CMD_DETECTOR_COMMAND,
     CMD_DEVICE_STATUS,
     CMD_REQUEST_STATUS,
     CONF_UPSTREAM_HOST,
     CONF_UPSTREAM_PORT,
+    DETECTOR_TEST_ALARM,
     DOMAIN,
     EVENT_MESSAGE,
     KNOWN_ACTIONS,
@@ -130,6 +133,15 @@ class HousegardHub:
 
         if direction == "hub" and cmd == CMD_DEVICE_STATUS:
             self._handle_device_status(data)
+        elif direction == "hub" and cmd == CMD_ANSWER:
+            _LOGGER.info("Huben svarte på kommando: answer_yes_or_no=%s", data.get("answer_yes_or_no"))
+        elif cmd == CMD_DETECTOR_COMMAND:
+            _LOGGER.info(
+                "Kommando %s til røykvarsler %s (fra %s)",
+                data.get("device_status"),
+                data.get("device_ID"),
+                "appen" if direction == "cloud" else direction,
+            )
         async_dispatcher_send(self.hass, self.signal_update)
 
     def _handle_device_status(self, data: dict[str, Any]) -> None:
@@ -159,11 +171,11 @@ class HousegardHub:
         if old is None:
             async_dispatcher_send(self.hass, self.signal_new, did)
 
-    async def async_request_status(self) -> None:
-        """Ask the hub for status of all detectors, the same way the app does."""
+    def _send_app_command(self, data: dict[str, Any]) -> None:
+        """Send a command to the hub as the app would (through the cloud)."""
         if not self.can_request_status:
             raise HomeAssistantError(
-                "Kan ikke be om status ennå: huben må være tilkoblet og appen må ha vært brukt minst én gang"
+                "Kan ikke sende kommando ennå: huben må være tilkoblet og appen må ha vært brukt minst én gang"
             )
         assert self._app_ctx is not None
         msg = {
@@ -173,8 +185,22 @@ class HousegardHub:
                 "devTid": self.dev_tid,
                 "ctrlKey": self._app_ctx["ctrlKey"],
                 "appTid": self._app_ctx["appTid"],
-                "data": {"cmdId": CMD_REQUEST_STATUS, "device_status": "0002"},
+                "data": data,
             },
         }
         if not self.relay.send_to_hub(msg):
             raise HomeAssistantError("Huben er ikke tilkoblet")
+
+    async def async_request_status(self) -> None:
+        """Ask the hub for status of all detectors, the same way the app does."""
+        self._send_app_command({"cmdId": CMD_REQUEST_STATUS, "device_status": "0002"})
+
+    async def async_test_alarm(self, device_id: int) -> None:
+        """Start a test alarm on one detector, the same way the app does."""
+        status = self.detectors.get(device_id)
+        if status is None or not status.online:
+            raise HomeAssistantError(f"Røykvarsler {device_id} er ikke tilkoblet")
+        _LOGGER.info("Starter testalarm på røykvarsler %s", device_id)
+        self._send_app_command(
+            {"cmdId": CMD_DETECTOR_COMMAND, "device_ID": device_id, "device_status": DETECTOR_TEST_ALARM}
+        )

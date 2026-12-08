@@ -92,6 +92,7 @@ Each detector (`Røykvarsler <id>`):
 | Tilkoblet | The detector is reachable by the hub |
 | Avvik | On when the detector is offline or reports a state other than normal |
 | Status | Raw 4-byte status, for diagnostics |
+| Test alarm | Starts a test alarm on the detector, like the test in the app (diagnostic button). **Interconnected detectors may sound too.** |
 
 Every message is also fired as a `housegard_note_message` event, except heartbeats and acknowledgements. Secrets are masked. You can use the event in automations.
 
@@ -122,6 +123,17 @@ Each detector reports `device_status` as 4 bytes in hex, for example `041BAAB4`:
 | 4 | `B4` | Unknown |
 
 `FFFFFFFF` means the detector is offline or missing.
+
+## Commands
+
+The app sends commands to the hub through the cloud as `appSend` messages. The relay passes them on, and the integration can send the same commands itself:
+
+| Command | Data | Meaning |
+|---|---|---|
+| Request status | `{"cmdId": 29, "device_status": "0002"}` | The hub replies with `cmdId 19` for every detector |
+| Test alarm | `{"cmdId": 1, "device_ID": <id>, "device_status": "17000000"}` | The hub replies `{"cmdId": 11, "answer_yes_or_no": 2}` within milliseconds. That reply comes from the hub, not from the detector over radio |
+
+Commands need the `ctrlKey` the app uses. The integration learns it the first time the app sends a command while the relay is running. Until then, the buttons are unavailable.
 
 **Help wanted:** we have not yet mapped the state codes for smoke alarm, test and low battery. When a detector reports a state other than `AA`, the integration writes a warning to the log. Please open an issue with the log line and tell us what happened (test button, real alarm, and so on).
 
