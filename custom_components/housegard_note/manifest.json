@@ -1,6 +1,9 @@
 {
   "domain": "housegard_note",
   "name": "Housegard Note",
+  "categories": [
+    "security_safety.smoke_co_alarms"
+  ],
   "codeowners": [
     "@JDolven"
   ],

@@ -6,7 +6,10 @@ on:
   workflow_dispatch:
 
 jobs:
+  # HACS validation only on manual run (Actions -> Validate -> Run workflow).
+  # Repo topics and description must be set on GitHub before it passes.
   hacs:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
